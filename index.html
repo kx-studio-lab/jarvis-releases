@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS herunterladen</title>
+<style>
+  :root { --bg:#05080f; --card:#0c1322; --line:#1c2a44; --fg:#dbe6ff; --mute:#8193b5; --acc:#4f8cff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(ellipse at top, #0f1b35 0%, var(--bg) 60%); color:var(--fg);
+         font:16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; min-height:100vh; }
+  main { max-width:720px; margin:0 auto; padding:48px 20px 64px; }
+  h1 { font-size:34px; letter-spacing:.18em; margin:0 0 4px; font-weight:700; }
+  .sub { color:var(--mute); margin:0 0 32px; }
+  .ver { display:inline-block; font-size:13px; color:var(--acc); border:1px solid var(--line); border-radius:99px; padding:2px 10px; margin-left:8px; vertical-align:middle; letter-spacing:0; }
+  .grid { display:grid; gap:12px; }
+  a.dl { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px; border-radius:12px;
+         background:var(--card); border:1px solid var(--line); color:var(--fg); text-decoration:none; }
+  a.dl:hover { border-color:var(--acc); }
+  a.dl.rec { border-color:var(--acc); background:#10203f; }
+  a.dl b { display:block; font-size:17px; }
+  a.dl small { color:var(--mute); }
+  a.dl .arrow { font-size:22px; color:var(--acc); }
+  .tag { font-size:12px; color:#fff; background:var(--acc); border-radius:99px; padding:1px 8px; margin-left:6px; }
+  section { margin-top:36px; }
+  h2 { font-size:15px; letter-spacing:.14em; text-transform:uppercase; color:var(--acc); margin:0 0 10px; }
+  ol { padding-left:20px; margin:0; } li { margin:6px 0; }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+  code { background:#14203a; padding:1px 6px; border-radius:5px; }
+  .err { color:#ff8a8a; }
+  footer { margin-top:40px; color:var(--mute); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>J.A.R.V.I.S <span class="ver" id="ver">…</span></h1>
+  <p class="sub">Dein Desktop-Assistent für Mac und Windows. Kostenlos – du brauchst nur einen eigenen KI-Schlüssel.</p>
+
+  <div class="grid" id="list"><div class="box">Lade aktuelle Version …</div></div>
+
+  <section>
+    <h2>Installieren</h2>
+    <div class="box">
+      <b>Mac:</b>
+      <ol>
+        <li>Die <code>.dmg</code> öffnen und JARVIS in „Programme“ ziehen.</li>
+        <li>Beim <b>ersten</b> Start: Rechtsklick auf JARVIS → <b>Öffnen</b> → <b>Öffnen</b>.<br>
+            Klappt das nicht: Systemeinstellungen → Datenschutz &amp; Sicherheit → <b>„Trotzdem öffnen“</b>.</li>
+        <li>Mikrofon-Zugriff erlauben, wenn gefragt.</li>
+      </ol>
+      <p style="margin:14px 0 0"><b>Windows:</b> Setup starten. Bei „Der Computer wurde durch Windows geschützt“ → <b>Weitere Informationen</b> → <b>Trotzdem ausführen</b>.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>KI einrichten</h2>
+    <div class="box">
+      <ol>
+        <li>Bei OpenAI (<code>platform.openai.com</code>) einen API-Schlüssel erstellen und etwas Guthaben aufladen.
+            Alternativ gehen auch Anthropic, Google Gemini, OpenRouter u. a.</li>
+        <li>JARVIS starten – der Einrichtungs-Assistent führt dich durch alles: Schlüssel einfügen, Stimme wählen, Aktivierungswort einlernen.</li>
+      </ol>
+      <p style="margin:12px 0 0;color:var(--mute)">Der Schlüssel bleibt nur auf deinem Rechner. Updates kommen automatisch – einfach in der App auf „Update verfügbar“ klicken.</p>
+    </div>
+  </section>
+
+  <footer>Alle Versionen: <a style="color:var(--acc)" href="https://github.com/kx-studio-lab/jarvis-releases/releases">GitHub Releases</a></footer>
+</main>
+<script>
+(async () => {
+  const list = document.getElementById("list");
+  const ua = navigator.userAgent;
+  const isWin = /Windows/i.test(ua);
+  const isMac = /Macintosh|Mac OS X/i.test(ua) && !/iPhone|iPad/i.test(ua);
+  try {
+    const r = await fetch("https://api.github.com/repos/kx-studio-lab/jarvis-releases/releases/latest");
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const rel = await r.json();
+    document.getElementById("ver").textContent = rel.tag_name;
+    const find = (re) => rel.assets.find((a) => re.test(a.name));
+    const mb = (a) => (a.size / 1048576).toFixed(0) + " MB";
+    const items = [
+      { a: find(/aarch64\.dmg$/), title: "Mac – Apple-Chip", hint: "M1, M2, M3, M4 … (alle Macs ab Ende 2020)", rec: isMac },
+      { a: find(/x64\.dmg$/), title: "Mac – Intel", hint: "ältere Macs mit Intel-Prozessor", rec: false },
+      { a: find(/x64-setup\.exe$/), title: "Windows", hint: "Windows 10 und 11 (64 Bit)", rec: isWin },
+    ].filter((x) => x.a);
+    if (!items.length) throw new Error("keine Dateien");
+    list.innerHTML = "";
+    for (const it of items) {
+      const el = document.createElement("a");
+      el.className = "dl" + (it.rec ? " rec" : "");
+      el.href = it.a.browser_download_url;
+      el.innerHTML = `<span><b>${it.title}${it.rec ? '<span class="tag">für dein Gerät</span>' : ""}</b><small>${it.hint} · ${mb(it.a)}</small></span><span class="arrow">↓</span>`;
+      list.appendChild(el);
+    }
+    if (!isMac && !isWin) {
+      const note = document.createElement("div");
+      note.className = "box"; note.style.color = "var(--mute)";
+      note.textContent = "Du bist gerade am Handy? Öffne diese Seite am Mac oder Windows-PC, um JARVIS zu installieren – oder schick dir den Link.";
+      list.prepend(note);
+    }
+  } catch (e) {
+    list.innerHTML = `<div class="box err">Version konnte nicht geladen werden (${e.message}). <a style="color:var(--acc)" href="https://github.com/kx-studio-lab/jarvis-releases/releases/latest">Direkt zu den Downloads</a></div>`;
+  }
+})();
+</script>
+</body>
+</html>
