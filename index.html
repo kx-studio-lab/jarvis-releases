@@ -2,107 +2,347 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JARVIS herunterladen</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#02050c">
+<title>J.A.R.V.I.S – dein persönlicher Assistent</title>
+<meta name="description" content="JARVIS – dein persönlicher KI-Assistent für Windows und Mac. Jetzt herunterladen.">
 <style>
-  :root { --bg:#05080f; --card:#0c1322; --line:#1c2a44; --fg:#dbe6ff; --mute:#8193b5; --acc:#4f8cff; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:radial-gradient(ellipse at top, #0f1b35 0%, var(--bg) 60%); color:var(--fg);
-         font:16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; min-height:100vh; }
-  main { max-width:720px; margin:0 auto; padding:48px 20px 64px; }
-  h1 { font-size:34px; letter-spacing:.18em; margin:0 0 4px; font-weight:700; }
-  .sub { color:var(--mute); margin:0 0 32px; }
-  .ver { display:inline-block; font-size:13px; color:var(--acc); border:1px solid var(--line); border-radius:99px; padding:2px 10px; margin-left:8px; vertical-align:middle; letter-spacing:0; }
-  .grid { display:grid; gap:12px; }
-  a.dl { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px; border-radius:12px;
-         background:var(--card); border:1px solid var(--line); color:var(--fg); text-decoration:none; }
-  a.dl:hover { border-color:var(--acc); }
-  a.dl.rec { border-color:var(--acc); background:#10203f; }
-  a.dl b { display:block; font-size:17px; }
-  a.dl small { color:var(--mute); }
-  a.dl .arrow { font-size:22px; color:var(--acc); }
-  .tag { font-size:12px; color:#fff; background:var(--acc); border-radius:99px; padding:1px 8px; margin-left:6px; }
-  section { margin-top:36px; }
-  h2 { font-size:15px; letter-spacing:.14em; text-transform:uppercase; color:var(--acc); margin:0 0 10px; }
-  ol { padding-left:20px; margin:0; } li { margin:6px 0; }
-  .box { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
-  code { background:#14203a; padding:1px 6px; border-radius:5px; }
-  .err { color:#ff8a8a; }
-  footer { margin-top:40px; color:var(--mute); font-size:13px; }
+  :root { --bg:#02050c; --fg:#d8e6ff; --mute:#7f93b8; --acc:#59a6ff; --acc2:#9fd0ff; --line:rgba(89,166,255,.22); }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:var(--fg); }
+  body { font:16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow-x:hidden; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+  /* ---------- Bühne mit Kern ---------- */
+  .stage { position:relative; height:100svh; min-height:560px; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; }
+  .stage::before { content:""; position:absolute; inset:0;
+    background: radial-gradient(circle at 50% 42%, rgba(40,110,255,.20), transparent 55%),
+                repeating-linear-gradient(0deg, rgba(89,166,255,.035) 0 1px, transparent 1px 44px),
+                repeating-linear-gradient(90deg, rgba(89,166,255,.035) 0 1px, transparent 1px 44px); }
+  #core { position:absolute; left:50%; top:42%; width:min(92vw, 640px); height:min(92vw, 640px); transform:translate(-50%,-50%); }
+  .glow { position:absolute; left:50%; top:42%; width:min(60vw, 420px); aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%;
+          background:radial-gradient(circle, rgba(120,190,255,.35) 0%, rgba(50,120,255,.18) 28%, rgba(30,80,255,.08) 50%, transparent 70%);
+          filter:blur(6px); animation:breathe 4.5s ease-in-out infinite; pointer-events:none; }
+  @keyframes breathe { 50% { transform:translate(-50%,-50%) scale(1.08); opacity:.8; } }
+  .rings { position:absolute; left:50%; top:42%; width:min(82vw, 540px); aspect-ratio:1; transform:translate(-50%,-50%); pointer-events:none; }
+  .rings svg { width:100%; height:100%; overflow:visible; }
+  .spin { transform-origin:50% 50%; animation:spin 40s linear infinite; }
+  .spin.r { animation-duration:26s; animation-direction:reverse; }
+  .spin.f { animation-duration:12s; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  .hud { position:absolute; inset:0; pointer-events:none; }
+  .hud .tl, .hud .tr { position:absolute; top:max(18px, env(safe-area-inset-top)); font-size:11px; letter-spacing:.2em; color:var(--mute); }
+  .hud .tl { left:20px; } .hud .tr { right:20px; text-align:right; }
+  .hud .dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:#3dff9a; box-shadow:0 0 10px #3dff9a; margin-right:8px; animation:blink 1.6s infinite; }
+  @keyframes blink { 50% { opacity:.25; } }
+
+  .talk { position:absolute; left:0; right:0; bottom:max(12vh, 92px); padding:0 22px; text-align:center; }
+  .brand { font-size:clamp(28px, 7vw, 46px); letter-spacing:.42em; margin:0 0 14px; padding-left:.42em; font-weight:700;
+           background:linear-gradient(180deg,#fff,var(--acc2) 60%,var(--acc)); -webkit-background-clip:text; background-clip:text; color:transparent;
+           text-shadow:0 0 30px rgba(89,166,255,.25); opacity:0; transition:opacity 1.2s; }
+  .brand.on { opacity:1; }
+  .line { min-height:3.2em; max-width:640px; margin:0 auto; font-size:clamp(16px, 4.2vw, 20px); color:#e8f0ff; }
+  .line .caret { display:inline-block; width:.55em; height:1.05em; background:var(--acc); vertical-align:-2px; margin-left:2px; animation:blink .9s steps(1) infinite; }
+  .voice { margin-top:16px; pointer-events:auto; background:transparent; color:var(--acc2); border:1px solid var(--line); border-radius:99px;
+           padding:8px 16px; font:inherit; font-size:13px; letter-spacing:.08em; cursor:pointer; opacity:0; transition:opacity .8s, border-color .2s; }
+  .voice.on { opacity:1; } .voice:hover { border-color:var(--acc); }
+  .scroll { position:absolute; bottom:max(18px, env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); color:var(--mute); font-size:11px; letter-spacing:.2em; text-align:center; opacity:0; transition:opacity 1s; text-decoration:none; }
+  .scroll.on { opacity:1; }
+  .scroll i { display:block; width:1px; height:26px; margin:6px auto 0; background:linear-gradient(var(--acc), transparent); animation:drop 1.8s infinite; }
+  @keyframes drop { 0% { transform:scaleY(0); transform-origin:top; } 60% { transform:scaleY(1); transform-origin:top; } 100% { transform:scaleY(0); transform-origin:bottom; } }
+
+  /* ---------- Download ---------- */
+  .dl { position:relative; max-width:640px; margin:0 auto; padding:24px 20px 72px; }
+  .label { font-size:11px; letter-spacing:.24em; color:var(--acc); margin:0 0 12px; }
+  .btn { position:relative; display:flex; align-items:center; gap:16px; padding:20px 22px; border-radius:16px; text-decoration:none; color:#fff;
+         background:linear-gradient(135deg, #1f5fff, #3a8bff 55%, #59c3ff); box-shadow:0 10px 40px rgba(58,139,255,.35), inset 0 1px 0 rgba(255,255,255,.35); overflow:hidden; }
+  .btn::after { content:""; position:absolute; top:0; bottom:0; width:40%; left:-50%; background:linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transform:skewX(-20deg); animation:shine 3.2s infinite; }
+  @keyframes shine { 0%, 60% { left:-50%; } 100% { left:130%; } }
+  .btn svg { flex:none; }
+  .btn b { display:block; font-size:19px; } .btn small { opacity:.85; font-size:13px; }
+  .btn .go { margin-left:auto; font-size:24px; }
+  .note { display:none; margin:14px 0 0; padding:14px 16px; border-radius:12px; border:1px dashed var(--line); color:var(--mute); font-size:14px; }
+  .note.on { display:block; }
+  .note button { margin-top:10px; background:rgba(89,166,255,.12); color:var(--acc2); border:1px solid var(--line); border-radius:10px; padding:8px 14px; font:inherit; font-size:14px; cursor:pointer; }
+  .alt { margin:14px 0 0; font-size:13px; color:var(--mute); }
+  .alt a { color:var(--acc2); }
+
+  .steps { margin-top:40px; display:grid; gap:12px; }
+  .step { display:flex; gap:14px; padding:16px; border-radius:14px; background:rgba(14,24,44,.6); border:1px solid var(--line); }
+  .step .n { flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-size:13px; color:var(--acc2); border:1px solid var(--acc); box-shadow:0 0 12px rgba(89,166,255,.35) inset; }
+  .step > div > b { display:block; margin-bottom:2px; } .step span { color:var(--mute); font-size:14px; }
+  .feats { margin-top:40px; display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; }
+  .feat { padding:14px; border-radius:14px; border:1px solid var(--line); background:rgba(14,24,44,.4); font-size:14px; }
+  .feat b { display:block; color:var(--acc2); font-size:13px; letter-spacing:.06em; margin-bottom:2px; }
+  .feat span { color:var(--mute); }
+  footer { margin-top:44px; text-align:center; color:var(--mute); font-size:12px; letter-spacing:.06em; }
+  footer a { color:var(--mute); }
+  .reveal { opacity:0; transform:translateY(16px); transition:opacity .8s, transform .8s; }
+  .reveal.in { opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce) { .spin, .btn::after, .scroll i { animation:none; } }
 </style>
 </head>
 <body>
-<main>
-  <h1>J.A.R.V.I.S <span class="ver" id="ver">…</span></h1>
-  <p class="sub">Dein Desktop-Assistent für Mac und Windows. Kostenlos – du brauchst nur einen eigenen KI-Schlüssel.</p>
 
-  <div class="grid" id="list"><div class="box">Lade aktuelle Version …</div></div>
+<section class="stage">
+  <div class="glow" id="glow"></div>
+  <canvas id="core"></canvas>
+  <div class="rings" aria-hidden="true">
+    <svg viewBox="0 0 400 400">
+      <g class="spin"><circle cx="200" cy="200" r="196" fill="none" stroke="rgba(89,166,255,.25)" stroke-width="1" stroke-dasharray="2 6"/></g>
+      <g class="spin r"><circle cx="200" cy="200" r="182" fill="none" stroke="rgba(89,166,255,.45)" stroke-width="1.5" stroke-dasharray="60 30 8 30"/></g>
+      <g class="spin f"><circle cx="200" cy="200" r="170" fill="none" stroke="rgba(159,208,255,.5)" stroke-width="2" stroke-dasharray="14 520"/></g>
+      <g class="spin r" style="animation-duration:60s"><circle cx="200" cy="200" r="160" fill="none" stroke="rgba(89,166,255,.15)" stroke-width="6" stroke-dasharray="1 9"/></g>
+    </svg>
+  </div>
+  <div class="hud mono" aria-hidden="true">
+    <div class="tl"><span class="dot"></span>ONLINE</div>
+    <div class="tr" id="clock">--:--:--</div>
+  </div>
+  <div class="talk">
+    <h1 class="brand mono" id="brand">J.A.R.V.I.S</h1>
+    <div class="line" id="line" aria-live="polite"></div>
+    <button class="voice mono" id="voice">🔊 STIMME AN</button>
+  </div>
+  <a class="scroll mono" id="scroll" href="#download">HERUNTERLADEN<i></i></a>
+</section>
 
-  <section>
-    <h2>Installieren</h2>
-    <div class="box">
-      <b>Mac:</b>
-      <ol>
-        <li>Die <code>.dmg</code> öffnen und JARVIS in „Programme“ ziehen.</li>
-        <li>Beim <b>ersten</b> Start: Rechtsklick auf JARVIS → <b>Öffnen</b> → <b>Öffnen</b>.<br>
-            Klappt das nicht: Systemeinstellungen → Datenschutz &amp; Sicherheit → <b>„Trotzdem öffnen“</b>.</li>
-        <li>Mikrofon-Zugriff erlauben, wenn gefragt.</li>
-      </ol>
-      <p style="margin:14px 0 0"><b>Windows:</b> Setup starten. Bei „Der Computer wurde durch Windows geschützt“ → <b>Weitere Informationen</b> → <b>Trotzdem ausführen</b>.</p>
-    </div>
-  </section>
+<section class="dl" id="download">
+  <p class="label mono reveal">// INSTALLATION</p>
+  <a class="btn reveal" id="win" href="https://github.com/kx-studio-lab/jarvis-releases/releases/latest/download/JARVIS-Windows-Setup.exe">
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M3 5.1 10.4 4v7.1H3zm8.3-1.2L21 2.5v8.6h-9.7zM3 12.9h7.4V20L3 18.9zm8.3 0H21v8.6l-9.7-1.4z"/></svg>
+    <span><b>Für Windows herunterladen</b><small id="winmeta">Windows 10 &amp; 11 · 64 Bit</small></span>
+    <span class="go">↓</span>
+  </a>
+  <div class="note" id="phone">
+    📱 Du bist gerade am Handy – JARVIS läuft auf deinem <b>PC</b>. Schick dir den Link und öffne ihn dort.<br>
+    <button id="share">Link an mich senden</button>
+  </div>
+  <p class="alt reveal">Mac? <a id="macArm" href="https://github.com/kx-studio-lab/jarvis-releases/releases/latest">Apple-Chip</a> · <a id="macIntel" href="https://github.com/kx-studio-lab/jarvis-releases/releases/latest">Intel</a></p>
 
-  <section>
-    <h2>KI einrichten</h2>
-    <div class="box">
-      <ol>
-        <li>Bei OpenAI (<code>platform.openai.com</code>) einen API-Schlüssel erstellen und etwas Guthaben aufladen.
-            Alternativ gehen auch Anthropic, Google Gemini, OpenRouter u. a.</li>
-        <li>JARVIS starten – der Einrichtungs-Assistent führt dich durch alles: Schlüssel einfügen, Stimme wählen, Aktivierungswort einlernen.</li>
-      </ol>
-      <p style="margin:12px 0 0;color:var(--mute)">Der Schlüssel bleibt nur auf deinem Rechner. Updates kommen automatisch – einfach in der App auf „Update verfügbar“ klicken.</p>
-    </div>
-  </section>
+  <div class="steps">
+    <div class="step reveal"><div class="n mono">01</div><div><b>Datei öffnen</b><span>Die heruntergeladene <code>JARVIS-Windows-Setup.exe</code> doppelklicken.</span></div></div>
+    <div class="step reveal"><div class="n mono">02</div><div><b>Windows-Hinweis bestätigen</b><span>Erscheint „Der Computer wurde durch Windows geschützt“: <b>Weitere Informationen</b> → <b>Trotzdem ausführen</b>.</span></div></div>
+    <div class="step reveal"><div class="n mono">03</div><div><b>Einrichten &amp; loslegen</b><span>Der Assistent führt dich durch alles. Du brauchst nur einen eigenen KI-Schlüssel, z. B. von OpenAI.</span></div></div>
+  </div>
 
-  <footer>Alle Versionen: <a style="color:var(--acc)" href="https://github.com/kx-studio-lab/jarvis-releases/releases">GitHub Releases</a></footer>
-</main>
+  <div class="feats">
+    <div class="feat reveal"><b>SPRICH MIT MIR</b><span>Live-Gespräche wie am Telefon</span></div>
+    <div class="feat reveal"><b>DEIN WORT</b><span>Aktivierungswort frei wählbar</span></div>
+    <div class="feat reveal"><b>DEIN TAG</b><span>Termine, Aufgaben, Timer, Wetter</span></div>
+    <div class="feat reveal"><b>DEIN COCKPIT</b><span>Widgets &amp; Designs nach Wahl</span></div>
+  </div>
+
+  <footer class="mono">J.A.R.V.I.S <span id="ver"></span> · Updates kommen automatisch per Klick in der App</footer>
+</section>
+
 <script>
-(async () => {
-  const list = document.getElementById("list");
-  const ua = navigator.userAgent;
-  const isWin = /Windows/i.test(ua);
-  const isMac = /Macintosh|Mac OS X/i.test(ua) && !/iPhone|iPad/i.test(ua);
-  try {
-    const r = await fetch("https://api.github.com/repos/kx-studio-lab/jarvis-releases/releases/latest");
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    const rel = await r.json();
-    document.getElementById("ver").textContent = rel.tag_name;
-    const find = (re) => rel.assets.find((a) => re.test(a.name));
-    const mb = (a) => (a.size / 1048576).toFixed(0) + " MB";
-    const items = [
-      { a: find(/aarch64\.dmg$/), title: "Mac – Apple-Chip", hint: "M1, M2, M3, M4 … (alle Macs ab Ende 2020)", rec: isMac },
-      { a: find(/x64\.dmg$/), title: "Mac – Intel", hint: "ältere Macs mit Intel-Prozessor", rec: false },
-      { a: find(/x64-setup\.exe$/), title: "Windows", hint: "Windows 10 und 11 (64 Bit)", rec: isWin },
-    ].filter((x) => x.a);
-    if (!items.length) throw new Error("keine Dateien");
-    list.innerHTML = "";
-    for (const it of items) {
-      const el = document.createElement("a");
-      el.className = "dl" + (it.rec ? " rec" : "");
-      el.href = it.a.browser_download_url;
-      el.innerHTML = `<span><b>${it.title}${it.rec ? '<span class="tag">für dein Gerät</span>' : ""}</b><small>${it.hint} · ${mb(it.a)}</small></span><span class="arrow">↓</span>`;
-      list.appendChild(el);
-    }
-    if (!isMac && !isWin) {
-      const note = document.createElement("div");
-      note.className = "box"; note.style.color = "var(--mute)";
-      note.textContent = "Du bist gerade am Handy? Öffne diese Seite am Mac oder Windows-PC, um JARVIS zu installieren – oder schick dir den Link.";
-      list.prepend(note);
-    }
-  } catch (e) {
-    list.innerHTML = `<div class="box err">Version konnte nicht geladen werden (${e.message}). <a style="color:var(--acc)" href="https://github.com/kx-studio-lab/jarvis-releases/releases/latest">Direkt zu den Downloads</a></div>`;
+/* ================= Partikel-Kern (WebGL) ================= */
+const ui = { speak: 0, speakT: 0, wake: 0 };
+(function core() {
+  const cv = document.getElementById("core");
+  const gl = cv.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: false });
+  if (!gl) { cv.style.display = "none"; return; }
+  const small = Math.min(innerWidth, innerHeight) < 700;
+  const N = small ? 9000 : 16000;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+
+  const noise = `
+  vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
+  vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
+  vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}
+  vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
+  float snoise(vec3 v){
+    const vec2 C=vec2(1.0/6.0,1.0/3.0);const vec4 D=vec4(0.0,0.5,1.0,2.0);
+    vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);
+    vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.0-g;vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);
+    vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;
+    i=mod289(i);
+    vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
+    float n_=0.142857142857;vec3 ns=n_*D.wyz-D.xzx;
+    vec4 j=p-49.0*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.0*x_);
+    vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.0-abs(x)-abs(y);
+    vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);
+    vec4 s0=floor(b0)*2.0+1.0;vec4 s1=floor(b1)*2.0+1.0;vec4 sh=-step(h,vec4(0.0));
+    vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+    vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);
+    vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+    p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;
+    vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0);m=m*m;
+    return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+  }`;
+  const vs = `
+  precision highp float;
+  attribute vec3 aPos; attribute vec4 aRand;
+  uniform float uTime, uSpeak, uLevel, uWake, uBoot, uAspect, uDpr, uSize;
+  uniform vec2 uTilt;
+  varying float vMix, vAlpha;
+  ${noise}
+  mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+  void main(){
+    float t = uTime;
+    // Hochfahren: Teilchen fliegen aus der Ferne ein
+    float b = smoothstep(0.0, 1.0, clamp(uBoot * 1.4 - aRand.x * 0.4, 0.0, 1.0));
+    vec3 p = mix(aPos * (3.0 + aRand.y * 4.0), aPos, b);
+    float r = length(p);
+    vec3 dir = p / max(r, 0.0001);
+    float n = snoise(p * 1.7 + vec3(0.0, t * 0.22, t * 0.15));
+    float n2 = snoise(p * 4.0 - vec3(t * 0.4));
+    float disp = n * (0.06 + uLevel * 0.22 * uSpeak) + n2 * 0.018;
+    float pulse = sin(r * 13.0 - t * 8.0) * uSpeak * (0.015 + uLevel * 0.1);
+    float beat = pow(0.5 + 0.5 * sin(t * 1.6), 12.0) * 0.03;
+    p += dir * (disp + pulse + beat + uWake * 0.3 * (0.3 + aRand.y));
+    p.xz = rot(t * 0.12 + uTilt.x) * p.xz;
+    p.yz = rot(0.35 + uTilt.y) * p.yz;
+    float z = p.z + 3.2;
+    gl_Position = vec4(p.x * 1.5 / uAspect, p.y * 1.5, 0.0, z);
+    gl_PointSize = uSize * uDpr * (0.55 + aRand.w * 1.15) * (1.0 + uLevel * 0.8 * uSpeak + uWake) * (3.4 / z);
+    vMix = clamp(0.5 + n * 0.7 + uSpeak * uLevel * 0.4, 0.0, 1.0);
+    vAlpha = b * (0.45 + 0.55 * aRand.y) * (0.85 + 0.15 * sin(t * (1.0 + aRand.z * 3.0) + aRand.x * 30.0));
+  }`;
+  const fs = `
+  precision mediump float;
+  varying float vMix, vAlpha;
+  void main(){
+    vec2 c = gl_PointCoord - 0.5;
+    float d = length(c);
+    float a = smoothstep(0.5, 0.0, d);
+    a *= a;
+    vec3 col = mix(vec3(0.16, 0.42, 1.0), vec3(0.72, 0.92, 1.0), vMix);
+    float k = a * vAlpha * 0.65;
+    gl_FragColor = vec4(col * k, k);
+  }`;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
+
+  // Kugel: Fibonacci-Verteilung mit leichter Tiefe + dichter innerer Kern
+  const pos = new Float32Array(N * 3), rnd = new Float32Array(N * 4);
+  const ga = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < N; i++) {
+    const inner = i % 6 === 0;
+    const y = 1 - (i / (N - 1)) * 2, rr = Math.sqrt(1 - y * y), th = ga * i;
+    const rad = inner ? 0.25 + Math.random() * 0.45 : 0.86 + Math.random() * 0.16;
+    pos[i*3] = Math.cos(th) * rr * rad; pos[i*3+1] = y * rad; pos[i*3+2] = Math.sin(th) * rr * rad;
+    for (let k = 0; k < 4; k++) rnd[i*4+k] = Math.random();
   }
+  const buf = (data, name, size) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(pr, name); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0); };
+  buf(pos, "aPos", 3); buf(rnd, "aRand", 4);
+  const U = {}; for (const n of ["uTime","uSpeak","uLevel","uWake","uBoot","uAspect","uDpr","uSize","uTilt"]) U[n] = gl.getUniformLocation(pr, n);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+
+  const resize = () => { const r = cv.getBoundingClientRect(); cv.width = r.width * dpr; cv.height = r.height * dpr; gl.viewport(0, 0, cv.width, cv.height); };
+  resize(); addEventListener("resize", resize);
+
+  // Neigung folgt Maus/Finger
+  let tx = 0, ty = 0, cx = 0, cy = 0;
+  addEventListener("pointermove", (e) => { tx = (e.clientX / innerWidth - 0.5) * 0.8; ty = (e.clientY / innerHeight - 0.5) * 0.5; });
+  cv.addEventListener("pointerdown", () => { ui.wake = 1; });
+
+  const t0 = performance.now(); let level = 0, speak = 0;
+  (function frame(now) {
+    const t = (now - t0) / 1000;
+    const boot = Math.min(1, t / 2.2);
+    speak += ((ui.speak ? 1 : 0) - speak) * 0.08;
+    const target = ui.speak ? 0.35 + 0.65 * Math.abs(Math.sin(t * 9.0) * Math.sin(t * 3.7 + ui.speakT)) : 0;
+    level += (target - level) * 0.25;
+    ui.wake *= 0.93;
+    cx += (tx - cx) * 0.05; cy += (ty - cy) * 0.05;
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(U.uTime, t); gl.uniform1f(U.uSpeak, speak); gl.uniform1f(U.uLevel, level); gl.uniform1f(U.uWake, ui.wake);
+    gl.uniform1f(U.uBoot, boot); gl.uniform1f(U.uAspect, cv.width / cv.height); gl.uniform1f(U.uDpr, dpr);
+    gl.uniform1f(U.uSize, small ? 3.4 : 3.9); gl.uniform2f(U.uTilt, cx, cy);
+    gl.drawArrays(gl.POINTS, 0, N);
+    requestAnimationFrame(frame);
+  })(t0);
 })();
+
+/* ================= Uhr ================= */
+const clock = document.getElementById("clock");
+setInterval(() => { clock.textContent = new Date().toLocaleTimeString("de-DE"); }, 1000);
+
+/* ================= Begrüßung ================= */
+const hour = new Date().getHours();
+const hello = hour < 11 ? "Guten Morgen." : hour < 18 ? "Hallo." : "Guten Abend.";
+const lines = [
+  `${hello} Ich bin JARVIS – dein persönlicher Assistent.`,
+  "Ich höre auf dein Wort, plane deinen Tag und recherchiere für dich.",
+  "Und ich rede mit dir – ganz natürlich, wie ein Mensch.",
+  "Lade mich herunter. Ich warte auf dich.",
+];
+const lineEl = document.getElementById("line");
+const voiceBtn = document.getElementById("voice");
+let voiceOn = false;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function say(text) {
+  if (!voiceOn || !("speechSynthesis" in window)) return;
+  const u = new SpeechSynthesisUtterance(text.replace("JARVIS", "Dschar-wis"));
+  u.lang = "de-DE"; u.rate = 1.02; u.pitch = 0.9;
+  const v = speechSynthesis.getVoices().filter((x) => x.lang?.startsWith("de"));
+  u.voice = v.find((x) => /Markus|Yannick|Conrad|Stefan|Daniel|male/i.test(x.name)) || v[0] || null;
+  speechSynthesis.speak(u);
+}
+
+async function type(text) {
+  lineEl.innerHTML = '<span></span><span class="caret"></span>';
+  const span = lineEl.firstChild;
+  ui.speak = 1; ui.speakT = Math.random() * 6;
+  say(text);
+  for (const ch of text) { span.textContent += ch; await sleep(/[.,–]/.test(ch) ? 170 : 34); }
+  ui.speak = 0;
+}
+
+async function intro() {
+  await sleep(1500);
+  document.getElementById("brand").classList.add("on");
+  await sleep(700);
+  for (let i = 0; i < lines.length; i++) {
+    await type(lines[i]);
+    if (i === 0) voiceBtn.classList.add("on");
+    if (i === 1) document.getElementById("scroll").classList.add("on");
+    await sleep(i === lines.length - 1 ? 0 : 1900);
+  }
+}
+intro();
+
+voiceBtn.addEventListener("click", () => {
+  voiceOn = !voiceOn;
+  voiceBtn.textContent = voiceOn ? "🔇 STIMME AUS" : "🔊 STIMME AN";
+  ui.wake = 1;
+  if (voiceOn) say(lines[0] + " " + lines.slice(1).join(" "));
+  else if ("speechSynthesis" in window) speechSynthesis.cancel();
+});
+if ("speechSynthesis" in window) speechSynthesis.getVoices();
+
+/* ================= Gerät, Version, Teilen ================= */
+const ua = navigator.userAgent;
+const mobile = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(ua));
+if (mobile) document.getElementById("phone").classList.add("on");
+document.getElementById("share").addEventListener("click", async () => {
+  const url = location.href.split("#")[0];
+  try {
+    if (navigator.share) await navigator.share({ title: "JARVIS herunterladen", text: "JARVIS für meinen PC:", url });
+    else { await navigator.clipboard.writeText(url); document.getElementById("share").textContent = "Link kopiert ✓"; }
+  } catch { /* abgebrochen */ }
+});
+fetch("https://api.github.com/repos/kx-studio-lab/jarvis-releases/releases/latest").then((r) => r.ok ? r.json() : null).then((rel) => {
+  if (!rel) return;
+  document.getElementById("ver").textContent = rel.tag_name;
+  const f = (re) => rel.assets.find((a) => re.test(a.name));
+  const w = f(/^JARVIS-Windows-Setup\.exe$/);
+  if (w) document.getElementById("winmeta").textContent = `Windows 10 & 11 · ${rel.tag_name} · ${(w.size / 1048576).toFixed(0)} MB`;
+  const arm = f(/aarch64\.dmg$/), intel = f(/x64\.dmg$/);
+  if (arm) document.getElementById("macArm").href = arm.browser_download_url;
+  if (intel) document.getElementById("macIntel").href = intel.browser_download_url;
+}).catch(() => {});
+
+/* ================= Einblenden beim Scrollen ================= */
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.15 });
+document.querySelectorAll(".reveal").forEach((el, i) => { el.style.transitionDelay = (i % 4) * 80 + "ms"; io.observe(el); });
 </script>
 </body>
 </html>
